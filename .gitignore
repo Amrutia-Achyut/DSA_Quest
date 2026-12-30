@@ -1,0 +1,26 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local database
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# User CSVs, backups, and exports
+*.csv
+data/
+exports/
+backups/
+*backup*.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

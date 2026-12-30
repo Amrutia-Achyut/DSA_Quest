@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Badges · DSA Quest{% endblock %}
+
+{% block content %}
+<div class="stack">
+  <section class="card">
+    <h1>Badges</h1>
+    <p class="subtitle">Company badges are game estimates of readiness, not official company criteria. Each company badge includes all topics and counts from the rows above it. Once earned, a badge stays.</p>
+  </section>
+
+  <section class="card">
+    <h2>Company Badges (SDE-1)</h2>
+    <div class="badge-grid">
+      {% for b in company_badges %}
+      <div class="badge-card {% if b.earned %}badge-earned{% else %}badge-locked{% endif %}">
+        <div class="topic-card-top">
+          <strong>{{ b.name }}</strong>
+          <span class="pill {% if b.earned %}pill-gold pill-dot{% endif %}">{% if b.earned %}Earned{% else %}Locked{% endif %}</span>
+        </div>
+        <div class="muted-sm">{{ b.label }}</div>
+        {% if not b.earned and b.missing %}
+        <ul class="missing-list">
+          {% for m in b.missing %}
+          <li>{{ m }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Streak Badges</h2>
+    <p class="subtitle">Best streak achieved: <strong class="mono">{{ best_streak }} day{% if best_streak != 1 %}s{% endif %}</strong></p>
+    <div class="badge-grid">
+      {% for b in streak_badges %}
+      <div class="badge-card {% if b.earned %}badge-earned{% else %}badge-locked{% endif %}">
+        <div class="topic-card-top">
+          <strong>{{ b.name }}</strong>
+          <span class="pill {% if b.earned %}pill-gold pill-dot{% endif %}">{% if b.earned %}Earned{% else %}Locked{% endif %}</span>
+        </div>
+        <div class="muted-sm mono">{{ b.days }}-day streak</div>
+        {% if not b.earned and b.missing %}
+        <ul class="missing-list">
+          {% for m in b.missing %}
+          <li>{{ m }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Tree Badges</h2>
+    <p class="subtitle">Earn each badge by bringing every topic in that level to at least Basic.</p>
+    <div class="badge-grid">
+      {% for b in tree_badges %}
+      <div class="badge-card {% if b.earned %}badge-earned{% else %}badge-locked{% endif %}">
+        <div class="topic-card-top">
+          <strong>{{ b.name }}</strong>
+          <span class="pill {% if b.earned %}pill-gold pill-dot{% endif %}">{% if b.earned %}Earned{% else %}Locked{% endif %}</span>
+        </div>
+        <div class="muted-sm">Level {{ b.level }}: {{ b.level_name }}</div>
+        {% if not b.earned and b.missing %}
+        <ul class="missing-list">
+          {% for m in b.missing %}
+          <li>{{ m }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

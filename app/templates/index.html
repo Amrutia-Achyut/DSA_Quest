@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard · DSA Quest{% endblock %}
+
+{% block content %}
+<div class="stack">
+  <section class="card rank-card">
+    <div class="rank-header">
+      <div class="rank-main">
+        <div class="rank-badge" aria-label="Current rank">Rank {{ state.rank }}</div>
+        <div>
+          <div class="rank-xp">{{ state.total_xp }} XP</div>
+          <div class="muted-sm mono">
+            {{ state.problem_count }} problem{% if state.problem_count != 1 %}s{% endif %} logged
+            &middot; {{ state.rank_counts.medium }} Medium &middot; {{ state.rank_counts.hard }} Hard
+          </div>
+        </div>
+      </div>
+      <a class="btn btn-primary" href="{{ url_for('main.log_problem') }}">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        Log Solve
+      </a>
+    </div>
+
+    {% if state.next_rank %}
+    <div class="next-rank-block">
+      <div class="next-rank-title">Next Rank: {{ state.next_rank.rank }}</div>
+      <div class="req-grid">
+        {% for req in state.rank_progress %}
+        {% set pct = 100 if req.needed == 0 else [100, (req.current * 100 // req.needed)]|min %}
+        <div class="req-item {% if req.met %}req-met{% endif %}">
+          <div class="req-row">
+            <span>{{ req.label }}</span>
+            <strong>{{ req.current }} / {{ req.needed }}</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: 0%;" data-target="{{ pct }}"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% else %}
+    <p class="muted-sm" style="margin: 14px 0 0 0;">Maximum rank reached (SSS).</p>
+    {% endif %}
+  </section>
+
+  <section class="stats-grid">
+    <div class="card card-interactive stat-card">
+      <div class="stat-label">Today's XP</div>
+      <div class="stat-value">{{ state.today_xp }} / {{ state.daily_goal_xp }}</div>
+      {% set goal_pct = [100, (state.today_xp * 100 // state.daily_goal_xp)]|min %}
+      <div class="progress-track" style="margin: 10px 0 8px 0;">
+        <div class="progress-fill" style="width: 0%;" data-target="{{ goal_pct }}"></div>
+      </div>
+      <div class="muted-sm">
+        {% if state.daily_goal_met %}Daily goal met{% else %}<span class="mono">{{ state.daily_goal_xp - state.today_xp }} XP</span> remaining{% endif %}
+      </div>
+    </div>
+
+    <div class="card card-interactive stat-card">
+      <div class="stat-label">Streak &amp; Freezes</div>
+      <div class="stat-value">{{ state.streak }} day{% if state.streak != 1 %}s{% endif %}</div>
+      <div class="muted-sm" style="margin-top: 8px;">
+        Freezes: <strong class="mono">{{ state.freezes }} / 3</strong> &middot; Best: <span class="mono">{{ state.best_streak }}</span>
+      </div>
+      {% if state.idle_days > 0 %}
+      <div class="muted-sm" style="margin-top: 4px;">
+        Idle: <span class="mono">{{ state.idle_days }}</span> day{% if state.idle_days != 1 %}s{% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="card card-interactive stat-card">
+      <div class="stat-label">Due Bosses</div>
+      <div class="stat-value">{{ state.due_bosses|length }} due</div>
+      <div class="muted-sm mono" style="margin-top: 8px;">
+        {{ state.upcoming_bosses|length }} upcoming &middot; {{ state.completed_bosses|length }} defeated
+      </div>
+      {% if state.due_bosses %}
+      <ul class="mini-boss-list">
+        {% for b in state.due_bosses[:3] %}
+        <li>{{ b.name }} <span class="muted-sm">({{ b.difficulty }})</span></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      <div class="stat-card-footer">
+        <a class="btn btn-sm" href="{{ url_for('main.bosses') }}">
+          Open Bosses
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-header">
+      <div>
+        <h2>Activity Heatmap</h2>
+        <p class="subtitle">Last 12 weeks ending <span class="mono">{{ today }}</span></p>
+      </div>
+      <div class="heatmap-controls">
+        <span class="heatmap-readout" id="heatmap-readout" data-default="{{ today }}: {{ state.today_xp }} XP">{{ today }}: {{ state.today_xp }} XP</span>
+        <div class="heatmap-legend muted-sm">
+          Less
+          <span class="hm-cell hm-0"></span>
+          <span class="hm-cell hm-1"></span>
+          <span class="hm-cell hm-2"></span>
+          <span class="hm-cell hm-3"></span>
+          <span class="hm-cell hm-4"></span>
+          More
+        </div>
+      </div>
+    </div>
+    <div class="heatmap-grid" role="img" aria-label="12-week activity heatmap">
+      {% for day in heatmap_days %}
+      <span
+        class="hm-cell hm-{{ day.level }}{% if day.is_today %} hm-today{% endif %}"
+        tabindex="0"
+        title="{{ day.date }}: {{ day.xp }} XP"
+        data-summary="{{ day.date }}: {{ day.xp }} XP"
+      ></span>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

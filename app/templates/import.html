@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Import &amp; Backup · DSA Quest{% endblock %}
+
+{% block content %}
+<div class="stack">
+  <section class="card">
+    <h1>Import CSV</h1>
+    <p class="subtitle">Reads your <code>DSA Sheet - Leetcode</code> CSV, skips the summary box and blank rows, and shows a preview before saving.</p>
+
+    {% if message %}
+    <div class="alert-success" role="status">{{ message }}</div>
+    {% endif %}
+
+    {% if error_message %}
+    <div class="alert-error" role="alert">{{ error_message }}</div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('main.import_csv') }}" enctype="multipart/form-data" class="inline-upload">
+      <input type="hidden" name="action" value="preview">
+      <input type="file" name="csv_file" accept=".csv,text/csv">
+      <button type="submit" class="btn btn-primary">Preview CSV</button>
+    </form>
+
+    {% if preview %}
+    <div class="preview-summary">
+      <span class="pill pill-gold">{{ preview.valid_new_count }} ready</span>
+      <span class="pill">{{ preview.duplicate_count }} duplicates</span>
+      <span class="pill {% if preview.error_count > 0 %}pill-error{% endif %}">{{ preview.error_count }} error{% if preview.error_count != 1 %}s{% endif %}</span>
+    </div>
+
+    {% if preview.global_errors %}
+    <div class="alert-error">
+      <ul>
+        {% for err in preview.global_errors %}
+        <li>{{ err }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% if preview.rows %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Row</th>
+            <th>Status</th>
+            <th>Name</th>
+            <th>Difficulty</th>
+            <th>Revision Rate &rarr; Hint</th>
+            <th>Topics</th>
+            <th>Notes / Issues</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in preview.rows %}
+          <tr class="{% if row.status == 'error' %}row-error{% endif %}">
+            <td class="nowrap mono">{{ row.row_num }}</td>
+            <td class="nowrap">
+              {% if row.status == 'ready' %}
+              <span class="pill pill-gold">Ready</span>
+              {% elif row.status == 'duplicate' %}
+              <span class="pill">Duplicate</span>
+              {% else %}
+              <span class="pill pill-error">Error</span>
+              {% endif %}
+            </td>
+            <td>{{ row.name }}</td>
+            <td class="nowrap">{{ row.difficulty }}</td>
+            <td class="nowrap">
+              {{ row.revision_rate }}
+              {% if row.hint_category %}&rarr; <strong>{{ row.hint_category }}</strong>{% endif %}
+            </td>
+            <td>{{ row.topics_display }}</td>
+            <td>
+              {% if row.errors %}
+              <div class="error-text">{{ row.errors|join(" ") }}</div>
+              {% elif row.notes %}
+              <div class="problem-notes">{{ row.notes }}</div>
+              {% else %}
+              &mdash;
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('main.import_csv') }}" class="form-actions" style="margin-top: 16px;">
+      <input type="hidden" name="action" value="confirm">
+      <textarea name="csv_text" hidden>{{ csv_text }}</textarea>
+      <button type="submit" class="btn btn-primary" {% if preview.error_count > 0 or preview.valid_new_count == 0 %}disabled{% endif %}>
+        Confirm Import ({{ preview.valid_new_count }})
+      </button>
+      <a class="btn" href="{{ url_for('main.import_csv') }}">Cancel</a>
+    </form>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Backup &amp; Export</h2>
+    <p class="subtitle">Download a full restorable JSON backup or a CSV export of your logs.</p>
+    <div class="meta-row">
+      <a class="btn" href="{{ url_for('main.download_backup') }}">Export JSON Backup</a>
+      <a class="btn" href="{{ url_for('main.download_logs_csv') }}">Export Logs CSV</a>
+    </div>
+
+    <hr class="divider">
+
+    <h3>Restore JSON Backup</h3>
+    <p class="subtitle">Replaces current data with the contents of a saved backup file.</p>
+    <form method="post" action="{{ url_for('main.restore_backup') }}" enctype="multipart/form-data" class="inline-upload">
+      <input type="file" name="backup_file" accept=".json,application/json">
+      <button type="submit" class="btn">Restore Backup</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

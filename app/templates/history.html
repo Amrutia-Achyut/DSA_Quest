@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}History · DSA Quest{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="section-header">
+    <div>
+      <h1>History</h1>
+      <p class="subtitle mono">{{ rows|length }} problem{% if rows|length != 1 %}s{% endif %} shown &middot; Total XP: <strong>{{ total_xp }}</strong></p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('main.log_problem') }}">Log Solve</a>
+  </div>
+
+  <form method="get" action="{{ url_for('main.history') }}" class="filter-bar">
+    <input type="text" name="q" value="{{ search }}" placeholder="Search name, notes, link...">
+    <select name="difficulty" aria-label="Filter by difficulty">
+      <option value="">All difficulties</option>
+      {% for d in difficulties %}
+      <option value="{{ d }}" {% if difficulty == d %}selected{% endif %}>{{ d }}</option>
+      {% endfor %}
+    </select>
+    <select name="topic" aria-label="Filter by topic">
+      <option value="">All topics</option>
+      {% for t in all_topics %}
+      <option value="{{ t }}" {% if topic == t %}selected{% endif %}>{{ t }}</option>
+      {% endfor %}
+    </select>
+    <select name="hint" aria-label="Filter by hint">
+      <option value="">All hints</option>
+      {% for h in hint_categories %}
+      <option value="{{ h }}" {% if hint == h %}selected{% endif %}>{{ h }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn">Filter</button>
+    {% if search or difficulty or topic or hint %}
+    <a class="btn" href="{{ url_for('main.history') }}">Clear</a>
+    {% endif %}
+  </form>
+
+  {% if rows %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Problem</th>
+          <th>Difficulty</th>
+          <th>Topics</th>
+          <th>Hint</th>
+          <th>Time</th>
+          <th>XP</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td class="nowrap mono">{{ row.date }}</td>
+          <td>
+            <div class="problem-name">{{ row.name }}</div>
+            {% if row.notes %}
+            <div class="problem-notes">{{ row.notes }}</div>
+            {% endif %}
+          </td>
+          <td class="nowrap"><span class="badge-diff diff-{{ row.difficulty|lower }}">{{ row.difficulty }}</span></td>
+          <td>
+            <span class="pill pill-gold">{{ row.main_topic }}</span>
+            {% for t in row.other_topics %}
+            <span class="pill">{{ t }}</span>
+            {% endfor %}
+          </td>
+          <td class="nowrap">{{ row.hint_category }}</td>
+          <td class="nowrap mono">{% if row.time_minutes is not none %}{{ row.time_minutes }} min{% else %}&mdash;{% endif %}</td>
+          <td class="nowrap mono"><strong>{{ row.xp }}</strong></td>
+          <td class="nowrap actions-cell">
+            <a class="btn btn-sm" href="{{ url_for('main.edit_problem', problem_id=row.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('main.delete_problem', problem_id=row.id) }}" class="inline-form">
+              <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <span>No logged solves match your current view.</span>
+    <a class="btn btn-sm btn-primary" href="{{ url_for('main.log_problem') }}">Log Solve</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

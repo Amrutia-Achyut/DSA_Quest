@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Skill Tree · DSA Quest{% endblock %}
+
+{% block content %}
+<div class="stack">
+  <section class="card">
+    <h1>Skill Tree</h1>
+    <p class="subtitle">44 topics across 7 levels. Locked topics keep any logged progress and show it on unlock. Select any node to inspect its next tier.</p>
+
+    {% if message %}
+    <div class="alert-success" role="status">{{ message }}</div>
+    {% endif %}
+
+    <div class="legend-row">
+      <span class="topic-legend state-locked">Locked</span>
+      <span class="topic-legend state-none">Unlocked</span>
+      <span class="topic-legend state-basic">Basic</span>
+      <span class="topic-legend state-intermediate">Intermediate</span>
+      <span class="topic-legend state-advanced">Advanced</span>
+    </div>
+
+    <div class="topic-inspector" id="topic-inspector" hidden role="status" aria-live="polite">
+      <div>
+        <strong id="inspector-title"></strong>
+        <div class="muted-sm" id="inspector-next"></div>
+      </div>
+      <div class="topic-inspector-meta" id="inspector-meta"></div>
+    </div>
+  </section>
+
+  {% for lvl in levels %}
+  {% set is_unlocked = unlocked_levels[lvl.level] %}
+  {% set unlock_info = level_unlock_details[lvl.level] %}
+  <section class="card level-section {% if not is_unlocked %}level-locked{% endif %}">
+    <div class="section-header">
+      <div>
+        <h2>{{ lvl.level }}. {{ lvl.name }}</h2>
+        <p class="subtitle">
+          Tree badge: <strong>{{ lvl.tree_badge }}</strong>
+          {% if not is_unlocked %}
+          &middot; Locked ({{ unlock_info.missing|join(", ") }})
+          {% endif %}
+        </p>
+      </div>
+      <span class="pill {% if is_unlocked %}pill-gold pill-dot{% endif %}">{% if is_unlocked %}Unlocked{% else %}Locked{% endif %}</span>
+    </div>
+
+    <div class="topic-grid">
+      {% for t in lvl.topics %}
+      {% set ts = topics[t.name] %}
+      {% set state_class = 'state-locked' if not is_unlocked else 'state-' + ts.level|lower %}
+      {% set state_label = 'Locked' if not is_unlocked else ('Open' if ts.level == 'None' else ts.level) %}
+      {% if ts.level == 'None' %}
+        {% if ts.is_few_easy %}
+          {% set next_req = 'Next (Basic): ' ~ ([0, 5 - ts.easy_qualifying]|max) ~ ' Easy (≤ nudge) or ' ~ ([0, 3 - ts.medium_qualifying]|max) ~ ' Medium (≤ nudge)' %}
+        {% else %}
+          {% set next_req = 'Next (Basic): ' ~ ([0, 5 - ts.easy_qualifying]|max) ~ ' more Easy (≤ nudge)' %}
+        {% endif %}
+      {% elif ts.level == 'Basic' %}
+        {% set next_req = 'Next (Intermediate): ' ~ ([0, 3 - ts.medium_no_hint]|max) ~ ' Medium no-hint or ' ~ ([0, 5 - ts.medium_qualifying]|max) ~ ' Medium (≤ nudge)' %}
+      {% elif ts.level == 'Intermediate' %}
+        {% set next_req = 'Next (Advanced): ' ~ ([0, 3 - ts.hard_qualifying]|max) ~ ' more Hard (≤ nudge)' %}
+      {% else %}
+        {% set next_req = 'Mastered — Advanced tier reached.' %}
+      {% endif %}
+      <div
+        class="topic-card {{ state_class }}"
+        tabindex="0"
+        role="button"
+        data-topic="{{ t.name }}"
+        data-state="{{ state_label }}"
+        data-next="{{ next_req }}"
+        data-meta="E: {{ ts.easy_qualifying }} · M: {{ ts.medium_no_hint }} no-hint / {{ ts.medium_qualifying }} qual · H: {{ ts.hard_qualifying }}"
+      >
+        <div class="topic-card-top">
+          <strong class="topic-title">{{ t.short_name }}</strong>
+          <span class="topic-state-tag">{{ state_label }}</span>
+        </div>
+        <div class="topic-desc">{{ t.description }}</div>
+        <div class="topic-counts">
+          <span>E:{{ ts.easy_qualifying }}</span>
+          <span>M:{{ ts.medium_no_hint }}/{{ ts.medium_qualifying }}</span>
+          <span>H:{{ ts.hard_qualifying }}</span>
+          {% if ts.is_few_easy %}
+          <span class="few-easy-tag">few-Easy</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+
+  <section class="card">
+    <details>
+      <summary class="details-summary">Edit "few Easy problems" topic list (3 Medium &le; nudge counts as Basic)</summary>
+      <form method="post" action="{{ url_for('main.update_few_easy_topics') }}" style="margin-top: 12px;">
+        <div class="checkbox-row">
+          {% for name in all_topics %}
+          <label class="checkbox-chip">
+            <input type="checkbox" name="few_easy_topics" value="{{ name }}" {% if name in few_easy_topics %}checked{% endif %}>
+            <span>{{ name }}</span>
+          </label>
+          {% endfor %}
+        </div>
+        <div class="form-actions" style="margin-top: 12px;">
+          <button type="submit" class="btn btn-primary btn-sm">Save List</button>
+        </div>
+      </form>
+    </details>
+  </section>
+</div>
+{% endblock %}

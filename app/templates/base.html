@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}DSA Quest{% endblock %}</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("dsaq-theme");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="{{ url_for('main.index') }}">DSA Quest</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="{{ url_for('main.index') }}" class="{% if request.endpoint == 'main.index' %}nav-active{% endif %}">Dashboard</a>
+        <a href="{{ url_for('main.log_problem') }}" class="{% if request.endpoint in ('main.log_problem', 'main.edit_problem') %}nav-active{% endif %}">Log Solve</a>
+        <a href="{{ url_for('main.bosses') }}" class="{% if request.endpoint in ('main.bosses', 'main.submit_rematch') %}nav-active{% endif %}">Bosses</a>
+        <a href="{{ url_for('main.skill_tree') }}" class="{% if request.endpoint == 'main.skill_tree' %}nav-active{% endif %}">Skill Tree</a>
+        <a href="{{ url_for('main.badges') }}" class="{% if request.endpoint == 'main.badges' %}nav-active{% endif %}">Badges</a>
+        <a href="{{ url_for('main.history') }}" class="{% if request.endpoint == 'main.history' %}nav-active{% endif %}">History</a>
+        <a href="{{ url_for('main.import_csv') }}" class="{% if request.endpoint in ('main.import_csv', 'main.restore_backup') %}nav-active{% endif %}">Import</a>
+      </nav>
+      <div class="topbar-meta">
+        <span class="date-label">{{ today }}</span>
+        <button type="button" class="theme-toggle" id="theme-toggle" title="Toggle light/dark theme" aria-label="Toggle light or dark theme" aria-pressed="false">
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

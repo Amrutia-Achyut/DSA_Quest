@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}{% if mode == 'edit' %}Edit Problem{% else %}Log Solve{% endif %} · DSA Quest{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>{% if mode == 'edit' %}Edit Solved Problem{% else %}Log a Solved Problem{% endif %}</h1>
+  <p class="subtitle">Only solved problems are logged. Links are normalized automatically to prevent duplicates.</p>
+
+  {% if errors %}
+  <div class="alert-error" role="alert">
+    <strong>Please fix the following:</strong>
+    <ul>
+      {% for error in errors %}
+      <li>{{ error }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <form method="post" class="form-grid" novalidate>
+    <div class="field field-full">
+      <label for="name">Problem Name *</label>
+      <input type="text" id="name" name="name" value="{{ values.name }}" placeholder="e.g. Two Sum">
+    </div>
+
+    <div class="field field-full">
+      <label for="link">Problem Link *</label>
+      <input type="text" id="link" name="link" value="{{ values.link }}" placeholder="https://leetcode.com/problems/two-sum/">
+    </div>
+
+    <div class="field">
+      <label for="difficulty">Difficulty *</label>
+      <select id="difficulty" name="difficulty">
+        <option value="">Select difficulty</option>
+        {% for d in difficulties %}
+        <option value="{{ d }}" {% if values.difficulty == d %}selected{% endif %}>{{ d }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="hint_category">Hint Category *</label>
+      <select id="hint_category" name="hint_category">
+        <option value="">Select hint used</option>
+        {% for h in hint_categories %}
+        <option value="{{ h }}" {% if values.hint_category == h %}selected{% endif %}>{{ h }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="main_topic">Main Topic *</label>
+      <select id="main_topic" name="main_topic">
+        <option value="">Select main topic</option>
+        {% for lvl in skill_tree_levels %}
+        <optgroup label="{{ lvl.level }}. {{ lvl.name }}">
+          {% for topic in lvl.topics %}
+          <option value="{{ topic.name }}" {% if values.main_topic == topic.name %}selected{% endif %}>{{ topic.name }}</option>
+          {% endfor %}
+        </optgroup>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="time_minutes">Time Taken (minutes)</label>
+      <input type="number" id="time_minutes" name="time_minutes" min="0" step="1" value="{{ values.time_minutes }}" placeholder="Optional (blank not slow)">
+    </div>
+
+    <div class="field">
+      <label for="date">Date *</label>
+      <input type="date" id="date" name="date" value="{{ values.date }}">
+    </div>
+
+    <div class="field field-full">
+      <label>Other Topics (optional)</label>
+      <div class="topics-picker">
+        {% for lvl in skill_tree_levels %}
+        <div class="topic-group">
+          <div class="topic-group-title">{{ lvl.level }}. {{ lvl.name }}</div>
+          <div class="checkbox-row">
+            {% for topic in lvl.topics %}
+            <label class="checkbox-chip">
+              <input type="checkbox" name="other_topics" value="{{ topic.name }}" {% if topic.name in values.other_topics %}checked{% endif %}>
+              <span>{{ topic.short_name }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="field field-full">
+      <label for="notes">Notes</label>
+      <textarea id="notes" name="notes" rows="4" placeholder="Key intuition, edge cases, or mistakes to remember.">{{ values.notes }}</textarea>
+    </div>
+
+    <div class="field-full form-actions">
+      <button type="submit" class="btn btn-primary">{% if mode == 'edit' %}Save Changes{% else %}Save Solve{% endif %}</button>
+      <a class="btn" href="{{ url_for('main.history') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Boss Rematches · DSA Quest{% endblock %}
+
+{% block content %}
+<div class="stack">
+  <section class="card">
+    <div class="section-header">
+      <div>
+        <h1>Boss Rematches</h1>
+        <p class="subtitle mono">{{ due_bosses|length }} due &middot; {{ upcoming_bosses|length }} upcoming &middot; {{ completed_count }} defeated &middot; Total XP: <strong>{{ total_xp }}</strong></p>
+      </div>
+    </div>
+
+    {% if message %}
+    <div class="alert-success" role="status">{{ message }}</div>
+    {% endif %}
+
+    {% if error_message %}
+    <div class="alert-error" role="alert">{{ error_message }}</div>
+    {% endif %}
+
+    <h2>Due Now ({{ due_bosses|length }})</h2>
+    {% if due_bosses %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Problem</th>
+            <th>Difficulty</th>
+            <th>Stage</th>
+            <th>Due Date</th>
+            <th>Hint</th>
+            <th>Record Outcome</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in due_bosses %}
+          <tr>
+            <td>
+              <div class="problem-name">{{ b.name }}</div>
+              {% if b.is_overdue %}
+              <span class="pill pill-error pill-dot" style="margin-top: 4px;">Overdue penalty applied</span>
+              {% endif %}
+            </td>
+            <td class="nowrap"><span class="badge-diff diff-{{ b.difficulty|lower }}">{{ b.difficulty }}</span></td>
+            <td class="nowrap mono">{{ b.stage }}/2</td>
+            <td class="nowrap mono">{{ b.due_date }}</td>
+            <td class="nowrap">{{ b.effective_hint }}</td>
+            <td>
+              <div class="rematch-actions">
+                <form method="post" action="{{ url_for('main.submit_rematch', problem_id=b.problem_id) }}" class="inline-form">
+                  <input type="hidden" name="hint_category" value="None">
+                  <button type="submit" class="btn btn-sm btn-primary">Won (No hint)</button>
+                </form>
+                <form method="post" action="{{ url_for('main.submit_rematch', problem_id=b.problem_id) }}" class="inline-form">
+                  <input type="hidden" name="hint_category" value="Pattern nudge">
+                  <button type="submit" class="btn btn-sm">Won (Nudge)</button>
+                </form>
+                <form method="post" action="{{ url_for('main.submit_rematch', problem_id=b.problem_id) }}" class="inline-form">
+                  <input type="hidden" name="hint_category" value="Approach">
+                  <button type="submit" class="btn btn-sm">Approach</button>
+                </form>
+                <form method="post" action="{{ url_for('main.submit_rematch', problem_id=b.problem_id) }}" class="inline-form">
+                  <input type="hidden" name="hint_category" value="Full solution">
+                  <button type="submit" class="btn btn-sm">Full solution</button>
+                </form>
+                <form method="post" action="{{ url_for('main.submit_rematch', problem_id=b.problem_id) }}" class="inline-form">
+                  <input type="hidden" name="action" value="failed">
+                  <button type="submit" class="btn btn-sm btn-danger">Failed</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <span>No boss rematches are due today.</span>
+      <a class="btn btn-sm" href="{{ url_for('main.log_problem') }}">Log Solve</a>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Upcoming ({{ upcoming_bosses|length }})</h2>
+    {% if upcoming_bosses %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Problem</th>
+            <th>Difficulty</th>
+            <th>Stage</th>
+            <th>Due Date</th>
+            <th>Hint</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in upcoming_bosses %}
+          <tr>
+            <td class="problem-name">{{ b.name }}</td>
+            <td class="nowrap"><span class="badge-diff diff-{{ b.difficulty|lower }}">{{ b.difficulty }}</span></td>
+            <td class="nowrap mono">{{ b.stage }}/2</td>
+            <td class="nowrap mono">{{ b.due_date }}</td>
+            <td class="nowrap">{{ b.effective_hint }}</td>
+            <td class="nowrap">
+              <button type="button" class="btn btn-sm" disabled>Not due yet</button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="empty-state">No upcoming boss rematches queued.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
